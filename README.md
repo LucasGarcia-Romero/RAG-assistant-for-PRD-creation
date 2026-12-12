@@ -87,7 +87,9 @@ La ejecución debe ser explícita y controlada por Python, con un único asisten
 3. **PRD:** generar una salida estructurada y convertirla a Markdown.
 4. **Preferencias técnicas:** recoger restricciones y decisiones del usuario dentro del mismo hilo.
 5. **Documento técnico:** recuperar documentación pertinente y generar la propuesta a partir del PRD, las preferencias y las fuentes.
-6. **Exportación:** mostrar y descargar los documentos actuales. Generar el CSV opcional a partir del PRD validado.
+6. **Exportación:** en **Archivos generados → PRD.md**, puedes descargar el PRD en Markdown y, si contiene historias de usuario, exportarlas como CSV.
+
+Para importar las historias en Jira, usa el [CSV de ejemplo](Ejemplo_conversacion/historias_usuario.csv) como referencia. El archivo usa UTF-8 y comas como separador. Mapea `Summary` a **Resumen** (ID y título de la historia), `Issue Type` a **Tipo de incidencia** (asigna `Story` al tipo de historia de tu proyecto), `Description` a **Descripción** (enunciado, ID del caso de uso y criterios de aceptación) y `Labels` a **Etiquetas**.
 
 El estado de sesión debe inicializarse antes de utilizarlo y conservarse entre interacciones.
 

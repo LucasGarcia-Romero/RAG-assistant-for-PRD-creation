@@ -1,6 +1,8 @@
 """Exportaciones deterministas desde datos validados: no requieren un LLM."""
 
+import csv
 from datetime import UTC, datetime
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -108,5 +110,26 @@ def documento_tecnico_a_markdown(documento: DocumentoTecnico) -> str:
     return "\n\n".join(bloques) + "\n"
 
 
-def historias_a_csv(prd) -> str:
-    pass
+def historias_a_csv(prd: PRD) -> str:
+    """Exporta una fila por historia en el formato del ejemplo de Jira."""
+    with StringIO(newline="") as salida:
+        escritor = csv.writer(salida)
+        escritor.writerow(("Summary", "Issue Type", "Description", "Labels"))
+        for historia in prd.historias_usuario:
+            criterios = "\n".join(
+                f"- {criterio}" for criterio in historia.criterios_aceptacion
+            )
+            descripcion = (
+                f"{historia.enunciado}\n\n"
+                f"Caso de uso: {historia.caso_uso_asociado}\n\n"
+                f"Criterios de aceptación:\n{criterios}"
+            )
+            escritor.writerow(
+                (
+                    f"{historia.identificador}. {historia.titulo}",
+                    "Story",
+                    descripcion,
+                    "speclab",
+                )
+            )
+        return salida.getvalue()

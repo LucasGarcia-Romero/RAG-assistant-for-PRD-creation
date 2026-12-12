@@ -19,6 +19,7 @@ from exportadores import (
     ErrorGuardado,
     documento_tecnico_a_markdown,
     guardar_markdown,
+    historias_a_csv,
     prd_a_markdown,
 )
 from rag import recuperar_documentos
@@ -88,6 +89,7 @@ def explicar_fallo_gemini(error: Exception, mensaje: str) -> str:
     if codigo == 429:
         return (
             "Gemini alcanzó el límite de cuota. Espera un poco y vuelve a intentarlo."
+            " [Consultar cuota en Google AI Studio](https://aistudio.google.com/rate-limit)."
         )
     if codigo in (500, 502, 503, 504):
         return "Gemini no está disponible temporalmente. Vuelve a intentarlo en este mismo hilo."
@@ -335,6 +337,15 @@ with columna_resultados:
                 on_click="ignore",
                 icon=":material/download:",
             )
+            if estado.prd is not None and estado.prd.historias_usuario:
+                st.download_button(
+                    "Descargar historias de usuario (CSV)",
+                    data=historias_a_csv(estado.prd),
+                    file_name="historias_usuario.csv",
+                    mime="text/csv; charset=utf-8",
+                    on_click="ignore",
+                    icon=":material/download:",
+                )
     else:
         st.caption("Los archivos aparecerán aquí cuando se generen.")
     if estado.documento_tecnico_markdown:

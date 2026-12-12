@@ -68,7 +68,9 @@ def indexar() -> None:
 
     cliente = chromadb.PersistentClient(path=str(CHROMA_DB_PATH))
     coleccion = cliente.get_or_create_collection(
-        COLLECTION_NAME, embedding_function=None
+        COLLECTION_NAME,
+        embedding_function=None,
+        configuration={"hnsw": {"space": "cosine"}},
     )
     coleccion.upsert(
         ids=fuentes,
