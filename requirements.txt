@@ -1,0 +1,10 @@
+# Dependencias de la aplicación y del indexador.
+chromadb==1.5.9
+langchain-chroma==1.1.0
+langchain-core==1.6.12
+langchain-google-genai==4.4.2
+langchain-community==0.4.2
+unstructured[md]==0.27.36
+pydantic==2.14.2
+python-dotenv
+streamlit>=1.49

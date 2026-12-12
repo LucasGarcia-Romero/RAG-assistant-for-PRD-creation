@@ -1,0 +1,35 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "chroma": {
+        "type": "local",
+        "command": [
+          "C:\\Users\\ludiv\\AppData\\Roaming\\Python\\Python312\\Scripts\\uvx.exe",
+          "--with",
+          "pydantic<2.12",
+          "chroma-mcp",
+          "--client-type",
+          "persistent",
+          "--data-dir",
+          "C:\\Users\\ludiv\\AppData\\Local\\Chroma\\RAG-assistant-for-PRD-creation"
+        ],
+        "timeout": {
+          "startup": 180000
+        }
+      },
+      "langchain-docs": {
+        "type": "remote",
+        "url": "https://docs.langchain.com/mcp"
+      },
+      "langfuse": {
+        "type": "remote",
+        "url": "https://cloud.langfuse.com/api/public/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Basic {env:LANGFUSE_MCP_AUTH}"
+        }
+      }
+    }
+  }
+}
