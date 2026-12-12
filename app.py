@@ -189,6 +189,11 @@ with conversacion:
 hay_idea = any(
     turno["rol"] == "user" and turno["fase"] == "producto" for turno in estado.mensajes
 )
+csv_historias = (
+    historias_a_csv(estado.prd)
+    if estado.prd is not None and estado.prd.historias_usuario
+    else None
+)
 with st.sidebar:
     solicitar_prd = st.button("Generar PRD", disabled=llm is None or not hay_idea)
     solicitar_documento = st.button(
@@ -209,7 +214,16 @@ with st.sidebar:
                 on_click=estado.update,
                 args=({"fase": "producto"},),
             )
-    st.button("Generar CSV de historias", disabled=True)
+    st.download_button(
+        "Generar CSV de historias",
+        data=csv_historias or "",
+        file_name="historias_usuario.csv",
+        mime="text/csv; charset=utf-8",
+        on_click="ignore",
+        icon=":material/download:",
+        disabled=csv_historias is None,
+        help="Genera un PRD con historias de usuario para descargarlas como CSV.",
+    )
     st.button("Vaciar sesión", on_click=iniciar_estado, kwargs={"reiniciar": True})
 
 if solicitar_prd and llm is not None:
@@ -337,10 +351,10 @@ with columna_resultados:
                 on_click="ignore",
                 icon=":material/download:",
             )
-            if estado.prd is not None and estado.prd.historias_usuario:
+            if csv_historias is not None:
                 st.download_button(
                     "Descargar historias de usuario (CSV)",
-                    data=historias_a_csv(estado.prd),
+                    data=csv_historias,
                     file_name="historias_usuario.csv",
                     mime="text/csv; charset=utf-8",
                     on_click="ignore",
