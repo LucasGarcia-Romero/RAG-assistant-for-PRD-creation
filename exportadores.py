@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from esquemas import PRD, DocumentoTecnico
+from importadores import PREFIJO_HUELLA_PRD, huella_markdown
 
 
 class ErrorGuardado(OSError):
@@ -83,7 +84,9 @@ def prd_a_markdown(prd: PRD) -> str:
     return "\n\n".join(bloques) + "\n"
 
 
-def documento_tecnico_a_markdown(documento: DocumentoTecnico) -> str:
+def documento_tecnico_a_markdown(
+    documento: DocumentoTecnico, *, prd_markdown: str | None = None
+) -> str:
     tecnologias = [
         f"- **{tecnologia.nombre}** ({tecnologia.estado}): {tecnologia.funcion}\n"
         f"  - Justificación: {tecnologia.justificacion}"
@@ -107,6 +110,8 @@ def documento_tecnico_a_markdown(documento: DocumentoTecnico) -> str:
         "\n".join(f"- {decision}" for decision in documento.decisiones_pendientes)
         or "No se indican decisiones pendientes.",
     ]
+    if prd_markdown is not None:
+        bloques.insert(0, f"{PREFIJO_HUELLA_PRD}{huella_markdown(prd_markdown)} -->")
     return "\n\n".join(bloques) + "\n"
 
 

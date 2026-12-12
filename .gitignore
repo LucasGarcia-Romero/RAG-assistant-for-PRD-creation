@@ -224,3 +224,6 @@ __marimo__/
 
 # Índice regenerable de SpecLab
 /chroma_db/
+
+# Entregables guardados por la aplicación
+/entregables_historia/

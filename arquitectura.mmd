@@ -1,0 +1,26 @@
+flowchart LR
+    Usuario["Usuario"] <-->|"Chat y descargas"| App["Streamlit · app.py"]
+
+    subgraph Aplicacion [Aplicación]
+        App <-->|"Historial, fase y documentos válidos"| Sesion["Estado de sesión"]
+        App <-->|"Conversación y generación de documentos"| Cadenas["Cadenas LangChain · cadenas.py"]
+        Prompts["Instrucciones · prompts.py"] --> Cadenas
+        Esquemas["Esquemas Pydantic · esquemas.py"] -->|"Validación del PRD y del documento técnico"| Cadenas
+        App <-->|"Consulta y fuentes, solo para el documento técnico"| RAG["Recuperación RAG · rag.py"]
+        App <-->|"Documentos validados y archivos de salida"| Export["Exportación · exportadores.py"]
+    end
+
+    Cadenas <-->|"Respuestas de chat y salidas estructuradas"| Gemini["Gemini · modelo generativo"]
+
+    subgraph Conocimiento [Base documental]
+        Corpus["Corpus técnico · corpus/"] -->|"Un documento por ficha Markdown"| Indexador["Indexación previa · indexador.py"]
+        Indexador -->|"Texto, embeddings y ruta de origen"| Chroma[("ChromaDB local")]
+    end
+
+    Indexador <-->|"Embeddings de las fichas"| Embeddings["Gemini · modelo de embeddings"]
+    RAG <-->|"Embedding de la consulta"| Embeddings
+    RAG <-->|"Búsqueda por similitud · top K"| Chroma
+
+    Export --> PRD["PRD en Markdown"]
+    Export --> Tecnico["Documento técnico en Markdown"]
+    Export --> CSV["Historias de usuario en CSV para Jira"]

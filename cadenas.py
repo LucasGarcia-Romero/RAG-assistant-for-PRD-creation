@@ -6,12 +6,17 @@ from prompts import (
     CONVERSACION_PRODUCTO_PROMPT,
     CONVERSACION_TECNICA_PROMPT,
     DOCUMENTO_TECNICO_PROMPT,
+    HISTORIA_PROMPT,
     PRD_PROMPT,
 )
 
 
 def responder_conversacion(
-    mensaje: str, historial: list[BaseMessage], fase: str, llm: ChatGoogleGenerativeAI
+    mensaje: str,
+    historial: list[BaseMessage],
+    fase: str,
+    llm: ChatGoogleGenerativeAI,
+    prd_markdown: str = "",
 ) -> str:
     """Ejecuta la cadena de conversación adecuada para la fase controlada por Python."""
     prompt = (
@@ -20,7 +25,24 @@ def responder_conversacion(
         else CONVERSACION_TECNICA_PROMPT
     )
     cadena = prompt | llm
-    respuesta = cadena.invoke({"historial": historial, "mensaje": mensaje})
+    respuesta = cadena.invoke(
+        {"historial": historial, "mensaje": mensaje, "prd": prd_markdown}
+    )
+    texto = respuesta.text.strip()
+    if not texto:
+        raise ValueError("El modelo devolvió una respuesta vacía.")
+    return texto
+
+
+def trabajar_historia(
+    contexto: dict[str, str],
+    historial: list[BaseMessage],
+    mensaje: str,
+    llm: ChatGoogleGenerativeAI,
+) -> str:
+    """Conversa o redacta el entregable de la etapa seleccionada."""
+    cadena = HISTORIA_PROMPT | llm
+    respuesta = cadena.invoke({**contexto, "historial": historial, "mensaje": mensaje})
     texto = respuesta.text.strip()
     if not texto:
         raise ValueError("El modelo devolvió una respuesta vacía.")
