@@ -106,6 +106,12 @@ registro conserva la ruta del Markdown en `corpus/`. Repite la indexación cuand
 cambie el corpus. Si Gemini responde con un límite de cuota, el indexador espera
 un minuto y vuelve a intentar el lote afectado.
 
+En la barra lateral, **Acceso de admin** abre el inspector de ChromaDB. En local
+las credenciales por defecto son `admin` / `admin`. En un despliegue público,
+configura `ADMIN_PASSWORD` con una contraseña propia (en los *Secrets* de
+Streamlit Community Cloud, como clave de nivel superior). El listado funciona
+sin clave de Google; la búsqueda por similitud usa la misma clave que el asistente.
+
 Si una corrección afecta a un documento existente, debe actualizarse o marcarse como pendiente. Un fallo de generación debe conservar la última versión válida. Las descargas utilizarán los resultados guardados, sin volver a generar su contenido.
 
 

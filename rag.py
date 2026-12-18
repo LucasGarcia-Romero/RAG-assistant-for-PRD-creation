@@ -8,6 +8,22 @@ from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
 from config import CHROMA_DB_PATH, COLLECTION_NAME, EMBEDDING_MODEL
 
+MENSAJE_INDICE_NO_DISPONIBLE = (
+    "El índice técnico no está disponible. Ejecuta python indexador.py."
+)
+
+
+def abrir_coleccion() -> tuple[chromadb.ClientAPI, chromadb.Collection]:
+    """Abre la colección técnica existente sin crear una nueva."""
+    if not (CHROMA_DB_PATH / "chroma.sqlite3").is_file():
+        raise LookupError(MENSAJE_INDICE_NO_DISPONIBLE)
+    cliente = chromadb.PersistentClient(path=str(CHROMA_DB_PATH))
+    try:
+        coleccion = cliente.get_collection(COLLECTION_NAME, embedding_function=None)
+    except NotFoundError as error:
+        raise LookupError(MENSAJE_INDICE_NO_DISPONIBLE) from error
+    return cliente, coleccion
+
 
 def recuperar_documentos(consulta: str, api_key: str, k: int) -> list[Document]:
     """Recupera hasta k documentos enteros con su ruta de origen."""
@@ -15,19 +31,10 @@ def recuperar_documentos(consulta: str, api_key: str, k: int) -> list[Document]:
     if not consulta or k < 1:
         return []
 
-    mensaje = "El índice técnico no está disponible. Ejecuta python indexador.py."
-    if not CHROMA_DB_PATH.is_dir():
-        raise LookupError(mensaje)
-
-    cliente = chromadb.PersistentClient(path=str(CHROMA_DB_PATH))
-    try:
-        coleccion = cliente.get_collection(COLLECTION_NAME, embedding_function=None)
-    except NotFoundError as error:
-        raise LookupError(mensaje) from error
-
+    cliente, coleccion = abrir_coleccion()
     cantidad = coleccion.count()
     if not cantidad:
-        raise LookupError(mensaje)
+        raise LookupError(MENSAJE_INDICE_NO_DISPONIBLE)
 
     embeddings = GoogleGenerativeAIEmbeddings(
         model=EMBEDDING_MODEL, google_api_key=api_key

@@ -6,6 +6,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import ValidationError
 
+from admin import VISTA_ADMIN, mostrar_acceso_admin, mostrar_inspector_chroma
 from cadenas import (
     generar_documento_tecnico,
     generar_prd,
@@ -451,7 +452,10 @@ def mostrar_entregables_historia(titulo: str) -> None:
 iniciar_estado()
 estado = st.session_state
 vista = estado.setdefault("vista_activa", "Chat")
-for columna, destino in zip(st.columns(2), ("Chat", "Archivos generados")):
+destinos = ["Chat", "Archivos generados"]
+if estado.get("admin_autenticado"):
+    destinos.append(VISTA_ADMIN)
+for columna, destino in zip(st.columns(len(destinos)), destinos):
     columna.button(
         destino,
         type="primary" if vista == destino else "secondary",
@@ -484,7 +488,15 @@ with st.sidebar:
     )
     st.divider()
 
-api_key = clave_manual.strip() or obtener_api_key()
+clave_configurada = obtener_api_key()
+api_key = clave_manual.strip() or clave_configurada
+with st.sidebar:
+    mostrar_acceso_admin()
+
+if vista == VISTA_ADMIN and estado.get("admin_autenticado"):
+    mostrar_inspector_chroma(api_key)
+    st.stop()
+
 llm = None
 if api_key:
     llm = ChatGoogleGenerativeAI(
